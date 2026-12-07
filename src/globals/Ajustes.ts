@@ -1,6 +1,8 @@
+import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { GlobalConfig } from 'payload'
 
 import { anyone, authenticated } from '@/access'
+import { BloqueYoutube } from '@/fields/bloquesContenido'
 import { validateUrl } from '@/fields/validators'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { targets } from '@/lib/revalidation'
@@ -86,6 +88,25 @@ export const Ajustes: GlobalConfig = {
                       required: true,
                       validate: validateUrl,
                     },
+                    {
+                      name: 'perfil',
+                      label: 'Perfil (opcional)',
+                      type: 'text',
+                      admin: {
+                        placeholder: 'Surron Zaragoza',
+                        description:
+                          'Vacío = del bikepark (sale también en el pie). Si no, se agrupa con ese nombre en Contacto.',
+                      },
+                    },
+                    {
+                      name: 'cuenta',
+                      label: 'Cuenta (opcional)',
+                      type: 'text',
+                      admin: {
+                        placeholder: '@zaragozabikepark',
+                        description: 'Para distinguir varias cuentas de la misma red.',
+                      },
+                    },
                   ],
                 },
               ],
@@ -105,9 +126,13 @@ export const Ajustes: GlobalConfig = {
             },
             {
               name: 'googleMapsUrl',
-              label: 'Enlace de Google Maps («Cómo llegar»)',
+              label: 'Enlace de Google Maps',
               type: 'text',
               validate: validateUrl,
+              admin: {
+                description:
+                  'Solo se usa si no hay coordenadas: con ellas, «Cómo llegar» abre la ruta desde la ubicación del visitante.',
+              },
             },
             {
               type: 'row',
@@ -138,7 +163,18 @@ export const Ajustes: GlobalConfig = {
               ],
             },
             { name: 'indicaciones', label: 'Cómo llegar', type: 'richText' },
-            { name: 'aparcamiento', label: 'Aparcamiento', type: 'textarea' },
+            {
+              name: 'aparcamiento',
+              label: 'Aparcamiento',
+              type: 'richText',
+              admin: { description: 'Puedes añadir enlaces y un vídeo de YouTube (botón «+»).' },
+              editor: lexicalEditor({
+                features: ({ rootFeatures }) => [
+                  ...rootFeatures,
+                  BlocksFeature({ blocks: [BloqueYoutube] }),
+                ],
+              }),
+            },
           ],
         },
         {

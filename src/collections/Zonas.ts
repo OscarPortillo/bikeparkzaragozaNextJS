@@ -12,8 +12,10 @@ export const DIFICULTADES = [
 ] as const
 
 export const BICIS = [
-  { label: 'Dirt / Pumptrack', value: 'dirt' },
   { label: 'BMX', value: 'bmx' },
+  { label: 'BMX race', value: 'bmx-race' },
+  { label: 'Dirt jump', value: 'dirt' },
+  { label: 'Slopestyle', value: 'slopestyle' },
   { label: 'Trail', value: 'trail' },
   { label: 'Enduro', value: 'enduro' },
   { label: 'Descenso (DH)', value: 'dh' },

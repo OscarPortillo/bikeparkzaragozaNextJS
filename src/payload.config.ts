@@ -93,6 +93,9 @@ export default buildConfig({
   plugins: [
     s3Storage({
       enabled: r2Enabled,
+      // Mismas columnas con y sin R2 (_objectKey, prefix): el esquema y las migraciones no
+      // dependen de que R2 esté configurado en el entorno donde se generan.
+      alwaysInsertFields: true,
       bucket: process.env.R2_BUCKET || '',
       collections: {
         media: r2PublicUrl

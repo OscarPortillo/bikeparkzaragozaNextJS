@@ -13,6 +13,12 @@ export const Parque: GlobalConfig = {
   hooks: { afterChange: [revalidateGlobal(targets.parque)] },
   fields: [
     { name: 'foto', label: 'Foto de cabecera', type: 'upload', relationTo: 'media' },
+    {
+      name: 'aviso',
+      label: 'Aviso destacado',
+      type: 'textarea',
+      admin: { description: 'Se muestra recuadrado al principio de la página.' },
+    },
     { name: 'descripcion', label: 'Descripción del parque', type: 'richText' },
     { name: 'mantenimiento', label: 'Quién lo mantiene hoy', type: 'richText' },
   ],

@@ -134,6 +134,8 @@ export interface FotosRecuerdo {
    */
   aprobada?: boolean | null;
   alt?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -212,6 +214,8 @@ export interface Media {
    */
   blancoYNegro?: boolean | null;
   credito?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -319,7 +323,7 @@ export interface Zona {
   nombre: string;
   tipo?: ('linea' | 'zona') | null;
   dificultad?: ('iniciacion' | 'media' | 'avanzada' | 'experta') | null;
-  bicis?: ('dirt' | 'bmx' | 'trail' | 'enduro' | 'dh')[] | null;
+  bicis?: ('bmx' | 'bmx-race' | 'dirt' | 'slopestyle' | 'trail' | 'enduro' | 'dh')[] | null;
   foto?: (number | null) | Media;
   descripcion?: string | null;
   /**
@@ -491,6 +495,8 @@ export interface RecuerdosSelect<T extends boolean = true> {
 export interface FotosRecuerdosSelect<T extends boolean = true> {
   aprobada?: T;
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -569,6 +575,8 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   blancoYNegro?: T;
   credito?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -935,6 +943,10 @@ export interface Norma {
 export interface Parque {
   id: number;
   foto?: (number | null) | Media;
+  /**
+   * Se muestra recuadrado al principio de la página.
+   */
+  aviso?: string | null;
   descripcion?: {
     root: {
       type: string;
@@ -1122,12 +1134,23 @@ export interface Ajuste {
     | {
         red: 'instagram' | 'facebook' | 'youtube' | 'tiktok' | 'strava' | 'whatsapp' | 'otra';
         url: string;
+        /**
+         * Vacío = del bikepark (sale también en el pie). Si no, se agrupa con ese nombre en Contacto.
+         */
+        perfil?: string | null;
+        /**
+         * Para distinguir varias cuentas de la misma red.
+         */
+        cuenta?: string | null;
         id?: string | null;
       }[]
     | null;
   direccion?: string | null;
   codigoPostal?: string | null;
   localidad?: string | null;
+  /**
+   * Solo se usa si no hay coordenadas: con ellas, «Cómo llegar» abre la ruta desde la ubicación del visitante.
+   */
   googleMapsUrl?: string | null;
   /**
    * Ej.: 41.6488. En Google Maps: clic derecho sobre el parque → copiar coordenadas.
@@ -1152,7 +1175,24 @@ export interface Ajuste {
     };
     [k: string]: unknown;
   } | null;
-  aparcamiento?: string | null;
+  /**
+   * Puedes añadir enlaces y un vídeo de YouTube (botón «+»).
+   */
+  aparcamiento?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   titular?: string | null;
   nif?: string | null;
   domicilioLegal?: string | null;
@@ -1308,6 +1348,7 @@ export interface NormasSelect<T extends boolean = true> {
  */
 export interface ParqueSelect<T extends boolean = true> {
   foto?: T;
+  aviso?: T;
   descripcion?: T;
   mantenimiento?: T;
   updatedAt?: T;
@@ -1404,6 +1445,8 @@ export interface AjustesSelect<T extends boolean = true> {
     | {
         red?: T;
         url?: T;
+        perfil?: T;
+        cuenta?: T;
         id?: T;
       };
   direccion?: T;
