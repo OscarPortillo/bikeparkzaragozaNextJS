@@ -1,0 +1,179 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/*
+ * ─── Tokens de diseño del BikePark Zaragoza ───────────────────────────────
+ * ÚNICO sitio donde se define la paleta. Tailwind genera utilidades a partir
+ * de estas variables (bg-paper, text-ink, text-accent, border-stone-300…).
+ *
+ * Contrastes comprobados (WCAG AA, texto normal ≥ 4.5:1):
+ *   accent      #a8481f sobre paper  → 5.3:1   (enlaces y detalles en fondo claro)
+ *   accent-soft #e59a6c sobre stone-900 → 7.0:1 (enlaces y detalles en fondo oscuro)
+ *   stone-600   #6b6359 sobre paper  → 5.4:1   (texto secundario)
+ *   stone-400   #b9b0a3 sobre stone-900 → 7.5:1 (texto secundario en oscuro)
+ */
+@theme {
+  --color-paper: #f7f4ef;
+  --color-ink: #1c1a17;
+
+  /* Grises cálidos (piedra, tierra seca) */
+  --color-stone-50: #fbf9f6;
+  --color-stone-100: #efebe4;
+  --color-stone-200: #e2dcd2;
+  --color-stone-300: #cdc5b8;
+  --color-stone-400: #b9b0a3;
+  --color-stone-500: #857c70;
+  --color-stone-600: #6b6359;
+  --color-stone-700: #4a443c;
+  --color-stone-800: #322e29;
+  --color-stone-900: #24211d;
+  --color-stone-950: #1c1a17;
+
+  /* Único acento cálido: terracota de atardecer */
+  --color-accent: #a8481f;
+  --color-accent-strong: #8a3a18;
+  --color-accent-soft: #e59a6c;
+
+  /* Estados del parque (siempre acompañados de texto, nunca solo color) */
+  --color-status-open: #2f6b3a;
+  --color-status-closed: #8f2f24;
+  --color-status-weather: #6b5a1f;
+  --color-status-works: #4a443c;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+
+  --ease-trail: cubic-bezier(0.25, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-underline-offset: 0.18em;
+    /* La cabecera es fija: que no tape anclas (#…) ni el elemento con foco al tabular. */
+    scroll-padding-top: 6.5rem;
+  }
+
+  /* Sin retardo de doble toque y con un resalte de toque discreto en móvil. */
+  a,
+  button,
+  label,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  }
+
+  /* Títulos sin palabras sueltas en la última línea. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+
+  /* Foco visible siempre, también sobre fotos y fondos oscuros. */
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .on-dark :focus-visible,
+  :is(.bg-ink, .bg-stone-900, .bg-stone-950) :focus-visible {
+    outline-color: var(--color-accent-soft);
+  }
+
+  a {
+    text-decoration-thickness: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Títulos al estilo de las letras del logo: anchas, en mayúsculas y espaciadas. */
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+  }
+
+  /* Etiqueta pequeña sobre los títulos de sección. */
+  .eyebrow {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--color-accent);
+  }
+
+  /* Texto largo del homenaje: serif legible, medida cómoda. */
+  .prose-homenaje {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.75;
+    max-width: 65ch;
+  }
+
+  /* Fotos marcadas en el CMS como blanco y negro. */
+  .bn {
+    filter: grayscale(1) contrast(1.05);
+  }
+
+  .link {
+    color: var(--color-accent);
+    text-decoration-line: underline;
+    &:hover {
+      color: var(--color-accent-strong);
+    }
+  }
+}
+
+/* Marcadores de contenido pendiente: visibles para localizarlos y sustituirlos. */
+@layer components {
+  mark.pendiente {
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--color-accent) 10%, transparent) 0 6px,
+      color-mix(in srgb, var(--color-accent) 18%, transparent) 6px 12px
+    );
+    color: var(--color-accent-strong);
+    outline: 1px dashed var(--color-accent);
+    padding: 0.05em 0.3em;
+    border-radius: 2px;
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: 0.9em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .on-dark mark.pendiente,
+  .text-paper mark.pendiente {
+    color: var(--color-paper);
+    outline-color: var(--color-accent-soft);
+  }
+}
