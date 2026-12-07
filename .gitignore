@@ -28,8 +28,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
-.env*.local
+# local env files (todas las variantes; solo se versiona el ejemplo)
+.env*
+!.env.example
 
 # vercel
 .vercel
@@ -37,8 +38,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-.env
 
 /media
 /media-recuerdos
@@ -62,3 +61,6 @@ PORTALES.md
 
 # Fotos originales para importar (ya están en el CMS: make importar-fotos)
 /public/imagenes/
+
+# Inventario de cuentas y accesos: solo en local, nunca en el repo (es público)
+/docs/ACCESOS.md
