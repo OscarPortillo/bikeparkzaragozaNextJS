@@ -3,7 +3,7 @@
 # /etc/caddy/Caddyfile y ejecuta `sudo systemctl reload caddy`.
 
 # Dominio canónico
-bikeparkzaragoza.es {
+bikeparkzaragoza.com {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3001
 
@@ -21,6 +21,6 @@ bikeparkzaragoza.es {
 }
 
 # www → 301 al canónico (misma ruta y query)
-www.bikeparkzaragoza.es {
-	redir https://bikeparkzaragoza.es{uri} permanent
+www.bikeparkzaragoza.com {
+	redir https://bikeparkzaragoza.com{uri} permanent
 }
