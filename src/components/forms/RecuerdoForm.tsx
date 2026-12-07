@@ -48,6 +48,10 @@ export function RecuerdoForm({ nombreWilly }: { nombreWilly: string }) {
   const [fileName, setFileName] = useState<string | null>(null)
   const [fotoError, setFotoError] = useState<string | null>(null)
   const [preparando, setPreparando] = useState(false)
+  // La foto elegida (ya reducida). React vacía el <input type="file"> tras cada envío,
+  // también cuando vuelve con errores: sin esto, al corregir y reenviar se perdía la foto
+  // aunque la vista previa siguiera en pantalla.
+  const fotoElegida = useRef<File | null>(null)
   useFocusFirstError(form, state)
 
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview])
@@ -59,6 +63,7 @@ export function RecuerdoForm({ nombreWilly }: { nombreWilly: string }) {
 
   const onFoto = async (ev: React.ChangeEvent<HTMLInputElement>) => {
     setFotoError(null)
+    fotoElegida.current = null
     const file = ev.target.files?.[0]
     if (!file) {
       setFileName(null)
@@ -90,22 +95,32 @@ export function RecuerdoForm({ nombreWilly }: { nombreWilly: string }) {
       dt.items.add(small)
       ev.target.files = dt.files
     }
+    fotoElegida.current = small
     setPreview(URL.createObjectURL(small))
     setFileName(file.name)
   }
 
   const quitarFoto = () => {
     if (input.current) input.current.value = ''
+    fotoElegida.current = null
     setPreview(null)
     setFotoError(null)
     setFileName(null)
     input.current?.focus()
   }
 
+  const enviar = (fd: FormData) => {
+    const enInput = fd.get('foto')
+    if (fotoElegida.current && !(enInput instanceof File && enInput.size > 0)) {
+      fd.set('foto', fotoElegida.current)
+    }
+    action(fd)
+  }
+
   const errFoto = fotoError ?? e.foto
 
   return (
-    <form ref={form} action={action} noValidate className="relative grid gap-6">
+    <form ref={form} action={enviar} noValidate className="relative grid gap-6">
       <AntiSpam />
       <TextField
         name="nombre"
