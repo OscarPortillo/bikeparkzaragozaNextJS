@@ -104,6 +104,11 @@ export const Recuerdos: CollectionConfig = {
     { name: 'mensaje', label: 'Recuerdo', type: 'textarea', required: true, maxLength: 3000 },
     { name: 'foto', label: 'Foto', type: 'upload', relationTo: 'fotos-recuerdos' },
     {
+      name: 'vistaPrevia',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/FotoRecuerdoPreview#FotoRecuerdoPreview' } },
+    },
+    {
       name: 'consentimiento',
       label: 'Aceptó la publicación y el aviso de privacidad',
       type: 'checkbox',
