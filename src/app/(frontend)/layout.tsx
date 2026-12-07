@@ -23,6 +23,14 @@ const sourceSerif = Source_Serif_4({
   variable: '--font-source-serif',
 })
 
+/**
+ * La CDN de Hostinger respeta `s-maxage` pero no se entera de `revalidatePath()`.
+ * Con 60 s, lo que se guarda en el panel aparece en la web en uno o dos minutos
+ * (Next regenera en segundo plano como mucho una vez por minuto y por página).
+ * Las páginas con un `revalidate` mayor heredan este, que es el menor.
+ */
+export const revalidate = 60
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'BikePark Zaragoza', template: '%s · BikePark Zaragoza' },

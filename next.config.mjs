@@ -11,6 +11,8 @@ const nextConfig = {
   // Imagen Docker mínima (ver Dockerfile).
   output: 'standalone',
   poweredByHeader: false,
+  // Tope de `stale-while-revalidate` para la CDN: como mucho 5 min sirviendo una copia vieja.
+  expireTime: 300,
   experimental: {
     // Libro de recuerdos: la foto se reduce en el navegador, pero si eso falla
     // llega el original (máx. 8 MB, validado en servidor) + cabeceras multipart.
