@@ -78,7 +78,7 @@ export async function seedPlaceholders(payload: Payload) {
 
   await fillGlobal(payload, 'willy', {
     nombre: 'Willy',
-    texto: rich('texto de Oscar sobre Willy'),
+    texto: lexicalParagraphs('[PENDIENTE de redactar]'),
   })
 
   const zonas = await payload.count({ collection: 'zonas', overrideAccess: true })
