@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { validateHora, validateUrl, youtubeId } from '@/fields/validators'
 import { isRichTextEmpty, lexicalParagraphs } from '@/lib/lexical'
+import { comoLlegarUrl } from '@/lib/mapas'
 import { isPendiente, pendiente } from '@/lib/pendiente'
 import { toSlug } from '@/lib/slugify'
 
@@ -115,5 +116,13 @@ describe('formularios', async () => {
   })
   it('escapa HTML', () => {
     expect(escapeHtml('<b>"x"</b>')).toBe('&lt;b&gt;&quot;x&quot;&lt;/b&gt;')
+  })
+})
+
+describe('mapas', () => {
+  it('ruta de Google Maps hasta unas coordenadas', () => {
+    expect(comoLlegarUrl(41.620642, -0.899295)).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=41.620642,-0.899295',
+    )
   })
 })

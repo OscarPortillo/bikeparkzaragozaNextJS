@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Redes } from '@/components/blocks/Redes'
 import { ContactForm } from '@/components/forms/ContactForm'
 import { Container } from '@/components/ui/Container'
+import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getAjustes } from '@/lib/queries'
 
@@ -14,6 +15,13 @@ export const metadata: Metadata = {
 export default async function ContactoPage() {
   const a = await getAjustes()
   const hayRedes = Boolean(a.redes?.length)
+  // Redes agrupadas por perfil, en el orden del panel; sin perfil = las del propio parque.
+  const perfiles = [
+    ...(a.redes ?? []).reduce((grupos, r) => {
+      const perfil = r.perfil || a.nombre
+      return grupos.set(perfil, [...(grupos.get(perfil) ?? []), r])
+    }, new Map<string, NonNullable<typeof a.redes>>()),
+  ]
   const emailVisible = a.emailPublico && a.emailContacto
 
   return (
@@ -40,20 +48,21 @@ export default async function ContactoPage() {
                 </h2>
                 <a
                   href={`mailto:${a.emailContacto}`}
-                  className="link mt-2 inline-block text-lg break-all"
+                  className="link mt-2 inline-flex min-h-11 items-center gap-2 break-all"
                 >
+                  <Icon name="email" className="h-5 w-5 shrink-0" />
                   {a.emailContacto}
                 </a>
               </section>
             )}
-            {hayRedes && (
-              <section aria-labelledby="redes">
-                <h2 id="redes" className="eyebrow">
-                  Redes
+            {perfiles.map(([perfil, redes], i) => (
+              <section key={perfil} aria-labelledby={`redes-${i}`}>
+                <h2 id={`redes-${i}`} className="eyebrow">
+                  {perfil}
                 </h2>
-                <Redes redes={a.redes} className="mt-2 flex-col !gap-y-0" />
+                <Redes redes={redes} className="mt-2 flex-col !gap-y-0" />
               </section>
-            )}
+            ))}
           </aside>
         )}
       </Container>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Container } from '@/components/ui/Container'
+import { Icon } from '@/components/ui/Icon'
 import { MediaImage } from '@/components/ui/MediaImage'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { RichText } from '@/components/ui/RichText'
@@ -26,6 +27,21 @@ export default async function ParquePage() {
     <>
       <PageHeader eyebrow="El BikePark" title="El parque" />
       <Container className="pt-6 pb-20">
+        {parque.aviso && (
+          <aside
+            aria-label="Aviso: instalaciones abiertas, cada uno es responsable"
+            className="border-ink mb-12 flex gap-4 border-2 bg-white p-5 sm:p-7"
+          >
+            <Icon name="casco" className="text-accent h-10 w-10 shrink-0" />
+            <div className="grid gap-2 text-lg">
+              {parque.aviso.split(/\n\s*\n/).map((p, i) => (
+                <p key={i} className={i === 0 ? 'font-semibold' : 'text-stone-700'}>
+                  <Texto>{p.trim()}</Texto>
+                </p>
+              ))}
+            </div>
+          </aside>
+        )}
         {foto && (
           <div className="relative mb-12 aspect-[16/9] overflow-hidden bg-stone-200 sm:aspect-[21/9]">
             <MediaImage media={foto} fill priority sizes="(min-width: 1152px) 1152px, 100vw" />

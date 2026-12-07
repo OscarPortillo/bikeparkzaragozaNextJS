@@ -61,7 +61,8 @@ export async function Footer() {
           © {new Date().getFullYear()} {ajustes.nombre}
         </p>
         <Redes
-          redes={ajustes.redes}
+          redes={ajustes.redes?.filter((r) => !r.perfil)}
+          variante="iconos"
           linkClassName="text-sm text-stone-100 hover:text-accent-soft hover:underline"
         />
       </Container>

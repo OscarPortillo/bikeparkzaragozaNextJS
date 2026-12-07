@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { RichText } from '@/components/ui/RichText'
 import { Texto } from '@/components/ui/Texto'
 import { isRichTextEmpty } from '@/lib/lexical'
+import { comoLlegarUrl } from '@/lib/mapas'
 import { getAjustes } from '@/lib/queries'
 
 export const metadata: Metadata = {
@@ -19,6 +20,10 @@ export default async function UbicacionPage() {
   const hasCoords = typeof a.latitud === 'number' && typeof a.longitud === 'number'
   const localidad = [a.codigoPostal, a.localidad].filter(Boolean).join(' ')
   const hasDireccion = Boolean(a.direccion || localidad)
+  // Con coordenadas, ruta directa desde la ubicación del usuario; si no, el enlace del panel.
+  const rutaUrl = hasCoords
+    ? comoLlegarUrl(a.latitud as number, a.longitud as number)
+    : a.googleMapsUrl
 
   return (
     <>
@@ -36,6 +41,14 @@ export default async function UbicacionPage() {
               <RichText data={a.indicaciones} className="mt-4" />
             </section>
           )}
+          {!isRichTextEmpty(a.aparcamiento) && (
+            <section aria-labelledby="aparcamiento">
+              <h2 id="aparcamiento" className="display text-xl sm:text-2xl">
+                Dónde aparcar
+              </h2>
+              <RichText data={a.aparcamiento} className="mt-4" />
+            </section>
+          )}
         </div>
 
         <aside className="grid content-start gap-8">
@@ -51,9 +64,9 @@ export default async function UbicacionPage() {
               </address>
             </section>
           )}
-          {a.googleMapsUrl && (
+          {rutaUrl && (
             <a
-              href={a.googleMapsUrl}
+              href={rutaUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-ink text-paper hover:bg-accent-strong inline-flex min-h-12 items-center justify-center gap-2 px-6 text-sm font-semibold tracking-[0.12em] uppercase transition-colors"
@@ -61,16 +74,6 @@ export default async function UbicacionPage() {
               Cómo llegar <Icon name="externo" className="h-4 w-4" />
               <span className="sr-only">(abre Google Maps en una pestaña nueva)</span>
             </a>
-          )}
-          {a.aparcamiento && (
-            <section aria-labelledby="aparcamiento">
-              <h2 id="aparcamiento" className="eyebrow">
-                Aparcamiento
-              </h2>
-              <p className="mt-3 text-stone-800">
-                <Texto>{a.aparcamiento}</Texto>
-              </p>
-            </section>
           )}
         </aside>
       </Container>
