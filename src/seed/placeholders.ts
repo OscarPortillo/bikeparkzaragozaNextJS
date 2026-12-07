@@ -42,24 +42,16 @@ export async function seedPlaceholders(payload: Payload) {
   await fillGlobal(payload, 'ajustes', {
     nombre: 'BikePark Zaragoza',
     descripcion: P('descripción del parque para buscadores'),
-    direccion: P('dirección del parque'),
     codigoPostal: '50007',
     localidad: 'Zaragoza',
     googleMapsUrl: GOOGLE_MAPS_URL,
     // Coordenadas facilitadas por Oscar (6-12-2026).
     latitud: 41.613535495937136,
     longitud: -0.8938583959420194,
-    indicaciones: rich('indicaciones para llegar'),
-    aparcamiento: P('dónde aparcar'),
     titular: P('titular de la web'),
     nif: P('NIF/CIF del titular'),
     domicilioLegal: P('domicilio a efectos legales'),
   })
-
-  // El estado se deja sin elegir: no sabemos si ahora mismo está abierto o cerrado.
-  await fillGlobal(payload, 'estado-parque', { mensaje: P('estado actual del parque') })
-
-  await fillGlobal(payload, 'horario', { nota: P('horario semanal del parque') })
 
   await fillGlobal(payload, 'normas', {
     normas: [{ texto: P('normas del parque') }],
