@@ -1,0 +1,16 @@
+.git
+.next
+node_modules
+media
+media-recuerdos
+backups
+deploy
+.env
+.env*.local
+*.md
+!README.md
+coverage
+tests
+.dev.log
+.dev.pid
+public/imagenes

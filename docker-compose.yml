@@ -1,6 +1,6 @@
-# Servicios para desarrollo local (en producción se usa un PostgreSQL externo y SMTP real).
-#   make db-up   → Postgres en 127.0.0.1:${POSTGRES_PORT:-5435}
-#   make mail-up → Mailpit (buzón de pruebas) en http://localhost:8025
+# Local:  make db-up → Postgres en 127.0.0.1:${POSTGRES_PORT:-5435}
+#         make mail-up → Mailpit (buzón de pruebas) en http://localhost:8025
+# VPS:    make deploy → Postgres + build de la imagen + web en 127.0.0.1:3001 (detrás de Caddy).
 
 name: bikeparkzaragoza
 
@@ -32,5 +32,40 @@ services:
       - '127.0.0.1:1025:1025'
       - '127.0.0.1:8025:8025'
 
+  # Web de producción (solo en el VPS): `make deploy`.
+  app:
+    profiles: ['prod']
+    build:
+      context: .
+      # La build usa la red del host para llegar a Postgres en 127.0.0.1:${POSTGRES_PORT}.
+      network: host
+      args:
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL}
+        DATABASE_URI: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:${POSTGRES_PORT:-5435}/${POSTGRES_DB}
+        R2_PUBLIC_URL: ${R2_PUBLIC_URL:-}
+      secrets:
+        - payload_secret
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      # Dentro de la red de Docker la BD se llama "db".
+      DATABASE_URI: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    volumes:
+      # Solo se usan si R2 no está configurado.
+      - media:/app/media
+      - media-recuerdos:/app/media-recuerdos
+    ports:
+      # 3001 para no chocar con bmxzaragoza (3000) en el mismo VPS. Detrás de Caddy.
+      - '127.0.0.1:3001:3000'
+
+secrets:
+  payload_secret:
+    environment: PAYLOAD_SECRET
+
 volumes:
   pgdata:
+  media:
+  media-recuerdos:

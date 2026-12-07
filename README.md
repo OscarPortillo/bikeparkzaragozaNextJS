@@ -22,3 +22,28 @@ búscalo en el panel o en la web y sustitúyelo. No se inventan datos.
 
 - Paleta y tipografía: tokens en `src/app/(frontend)/globals.css` (único sitio).
 - Logo vectorizado en `public/brand/` (`logo-bikepark.svg`, versión blanca y marca sin texto).
+
+## Despliegue (VPS con Docker, junto a bmxzaragoza.es)
+
+La web corre en Docker (`make deploy`) en `127.0.0.1:3001`, con Caddy delante para el HTTPS
+(`deploy/Caddyfile`). El VPS no necesita Node: solo Docker, `make` y Caddy.
+
+**Primera vez**
+
+1. En local: `make db-backup` y `make media-pack` → `backups/bikepark-….dump` y `backups/media.tar.gz`.
+2. DNS: registros A (y AAAA si hay IPv6) de `bikeparkzaragoza.es` y `www.bikeparkzaragoza.es` → IP del VPS.
+3. En el VPS: `git clone` del repo y crear `.env` de producción a partir de `.env.example`
+   (`NEXT_PUBLIC_SERVER_URL=https://bikeparkzaragoza.es`, `PAYLOAD_SECRET` nuevo con `openssl rand -hex 32`,
+   contraseña de Postgres nueva, SMTP real; sin `SEED_*`).
+4. Subir los dos archivos a `backups/` del VPS (`scp`).
+5. En el VPS: `make db-up`, `make db-restore file=backups/bikepark-….dump`, `make deploy`, `make media-unpack`.
+6. Añadir los bloques de `deploy/Caddyfile` a `/etc/caddy/Caddyfile` y `sudo systemctl reload caddy`.
+7. Entrar en `/admin`, crear tu usuario con contraseña fuerte y borrar `admin@bikepark.local`.
+
+**Actualizar**: `git pull && make deploy` (las migraciones se aplican solas al arrancar).
+
+**Copias**: programa `make db-backup` con cron y copia `backups/` fuera del servidor
+(también los volúmenes `media` y `media-recuerdos` si no se usa R2).
+
+> La build **lee Postgres** para generar las páginas estáticas: por eso Postgres debe estar
+> arrancado y con datos antes de `make deploy`.

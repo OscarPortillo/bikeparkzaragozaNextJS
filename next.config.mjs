@@ -8,6 +8,8 @@ const r2PublicUrl = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_UR
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Imagen Docker mínima (ver Dockerfile).
+  output: 'standalone',
   poweredByHeader: false,
   experimental: {
     // Libro de recuerdos: la foto se reduce en el navegador, pero si eso falla

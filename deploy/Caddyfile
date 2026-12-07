@@ -1,0 +1,26 @@
+# Caddy como proxy inverso delante de la app (HTTPS automático con Let's Encrypt).
+# Si el VPS ya tiene Caddy (p. ej. para bmxzaragoza.es), AÑADE estos bloques a
+# /etc/caddy/Caddyfile y ejecuta `sudo systemctl reload caddy`.
+
+# Dominio canónico
+bikeparkzaragoza.es {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3001
+
+	# Fotos del libro de recuerdos y formularios: margen para subidas
+	request_body {
+		max_size 10MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# www → 301 al canónico (misma ruta y query)
+www.bikeparkzaragoza.es {
+	redir https://bikeparkzaragoza.es{uri} permanent
+}

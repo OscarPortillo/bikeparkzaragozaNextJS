@@ -170,6 +170,46 @@ db-backup: ## Copia de seguridad en backups/
 	$(COMPOSE) exec -T db pg_dump -U $(POSTGRES_USER) -d $(POSTGRES_DB) -Fc > $(BACKUP_DIR)/bikepark-$(TIMESTAMP).dump
 	@echo "✓ Backup en $(BACKUP_DIR)/bikepark-$(TIMESTAMP).dump"
 
+.PHONY: db-restore
+db-restore: ## Restaura un backup (¡sobrescribe la BD!). Uso: make db-restore file=backups/bikepark-....dump
+	@test -f "$(file)" || (echo "Indica el archivo: make db-restore file=backups/bikepark-....dump" && exit 1)
+	@read -p "Esto SOBRESCRIBE la base de datos '$(POSTGRES_DB)'. ¿Seguro? [s/N] " ok && [ "$$ok" = "s" ]
+	$(COMPOSE) exec -T db pg_restore -U $(POSTGRES_USER) -d $(POSTGRES_DB) --clean --if-exists --no-owner < $(file)
+	@echo "✓ Restaurado desde $(file)"
+
+.PHONY: media-pack
+media-pack: ## Empaqueta las fotos locales (media y media-recuerdos) en backups/media.tar.gz para subirlas al VPS
+	@mkdir -p $(BACKUP_DIR)
+	tar czf $(BACKUP_DIR)/media.tar.gz media media-recuerdos
+	@echo "✓ $(BACKUP_DIR)/media.tar.gz"
+
+##@ Producción con Docker (VPS)
+
+.PHONY: deploy
+deploy: ## Despliegue completo: Postgres → build de la imagen → web en 127.0.0.1:3001 (migraciones automáticas)
+	$(MAKE) db-up
+	$(COMPOSE) --profile prod build app
+	$(COMPOSE) --profile prod up -d app
+	@echo "✓ Web desplegada en 127.0.0.1:3001 (detrás de Caddy)"
+
+.PHONY: media-unpack
+media-unpack: ## En el VPS: copia backups/media.tar.gz a los volúmenes de la web (tras make deploy)
+	@test -f $(BACKUP_DIR)/media.tar.gz || (echo "Falta $(BACKUP_DIR)/media.tar.gz (make media-pack en local)" && exit 1)
+	$(COMPOSE) --profile prod exec -T -u root app sh -c 'tar xzf - -C /app && chown -R nextjs:nodejs /app/media /app/media-recuerdos' < $(BACKUP_DIR)/media.tar.gz
+	@echo "✓ Fotos copiadas"
+
+.PHONY: prod-logs
+prod-logs: ## Log de la web de producción
+	$(COMPOSE) --profile prod logs -f --tail=100 app
+
+.PHONY: prod-ps
+prod-ps: ## Estado de los contenedores de producción
+	$(COMPOSE) --profile prod ps
+
+.PHONY: prod-down
+prod-down: ## Para la web de producción (Postgres sigue)
+	$(COMPOSE) --profile prod stop app
+
 ##@ Correo de pruebas (Mailpit)
 
 .PHONY: mail-up
