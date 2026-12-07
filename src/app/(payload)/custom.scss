@@ -1,0 +1,113 @@
+/**
+ * Panel con la identidad del BikePark. Paleta en src/app/(frontend)/globals.css.
+ * Los estilos de Payload viven en @layer payload-default: esto gana sin !important.
+ */
+:root {
+  --bp-accent: #a8481f;
+  --bp-accent-light: #e59a6c;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bp-accent);
+  outline-offset: 2px;
+}
+
+.bp-logo {
+  display: flex;
+  justify-content: center;
+  img {
+    width: 180px;
+    height: auto;
+  }
+}
+.bp-logo__dark {
+  display: none;
+}
+html[data-theme='dark'] {
+  .bp-logo__light {
+    display: none;
+  }
+  .bp-logo__dark {
+    display: block;
+  }
+  .bp-icon {
+    filter: invert(1);
+  }
+}
+
+/* Panel cómodo desde el móvil: controles con área táctil generosa. */
+@media (max-width: 768px) {
+  .btn,
+  .radio-input,
+  .checkbox-input__input,
+  .react-select .rs__control {
+    min-height: 44px;
+  }
+  .radio-group--layout-vertical .radio-input {
+    padding-block: 0.4rem;
+  }
+}
+
+/* ─── Acceso rápido (arriba del panel) ─────────────────────────────────── */
+.bp-rapido {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-bottom: calc(var(--base) * 1.5);
+}
+.bp-rapido__card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-50);
+  color: var(--theme-text);
+  text-decoration: none;
+  min-height: 44px;
+  &:hover {
+    border-color: var(--bp-accent);
+  }
+}
+.bp-rapido__card--estado {
+  border-left: 4px solid var(--bp-accent);
+}
+.bp-rapido__eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-600);
+}
+.bp-rapido__value {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.bp-rapido__value[data-estado='abierto'] {
+  color: #2f6b3a;
+}
+.bp-rapido__value[data-estado='cerrado'],
+.bp-rapido__value[data-estado='lluvia'] {
+  color: #8f2f24;
+}
+html[data-theme='dark'] {
+  .bp-rapido__value[data-estado='abierto'] {
+    color: #7cc48a;
+  }
+  .bp-rapido__value[data-estado='cerrado'],
+  .bp-rapido__value[data-estado='lluvia'] {
+    color: #f0948a;
+  }
+}
+.bp-rapido__meta {
+  font-size: 13px;
+  color: var(--theme-elevation-600);
+}
+.bp-rapido__cta {
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--bp-accent);
+}
+html[data-theme='dark'] .bp-rapido__cta {
+  color: var(--bp-accent-light);
+}
