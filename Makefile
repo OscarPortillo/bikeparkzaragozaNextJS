@@ -183,6 +183,22 @@ media-pack: ## Empaqueta las fotos locales (media y media-recuerdos) en backups/
 	tar czf $(BACKUP_DIR)/media.tar.gz media media-recuerdos
 	@echo "✓ $(BACKUP_DIR)/media.tar.gz"
 
+##@ Producción (Neon): copias y administradores
+
+.PHONY: db-backup-prod
+db-backup-prod: ## Copia de la BD de DATABASE_URI (Neon en producción) en backups/. Solo lee
+	@mkdir -p $(BACKUP_DIR)
+	@URI="$$(grep '^DATABASE_URI=' .env | cut -d= -f2-)"; \
+	docker run --rm postgres:18-alpine pg_dump "$$URI" -Fc --no-owner --no-acl > $(BACKUP_DIR)/bikepark-prod-$(TIMESTAMP).dump
+	@echo "✓ Backup en $(BACKUP_DIR)/bikepark-prod-$(TIMESTAMP).dump (guárdalo también fuera de este ordenador)"
+
+.PHONY: admin
+admin: ## Crea un admin o restablece su contraseña. Uso: make admin email=... (usa la BD de DATABASE_URI)
+	@test -n "$(email)" || (echo "Uso: make admin email=persona@ejemplo.com" && exit 1)
+	@echo "Base de datos: $$(grep '^DATABASE_URI=' .env | cut -d= -f2- | sed -E 's#^[a-z]+://[^@]*@([^/:?]+).*#\1#')"
+	@read -s -p "Nueva contraseña (mín. 12 caracteres): " pass; echo; \
+	ADMIN_EMAIL="$(email)" ADMIN_PASSWORD="$$pass" $(PNPM) payload run src/scripts/admin.ts
+
 ##@ Producción con Docker (VPS)
 
 .PHONY: deploy
