@@ -44,7 +44,7 @@ const LINEAS: ZonaData[] = [
     dificultad: 'media',
     bicis: ['bmx', 'bmx-race', 'dirt', 'slopestyle', 'trail', 'enduro', 'dh'],
     descripcion:
-      'Se puede rodar entera: no hace falta saber saltar, pero sí tener cierta habilidad con la bici para romper las puntas de las mesetas y de los dobles.\n' +
+      'Se puede rodar entera: no hace falta saber saltar, pero sí tener cierta habilidad con la bici para no romper las puntas de las mesetas y de los dobles.\n' +
       'Vale cualquier bici: BMX, BMX race, dirt jump, enduro…',
   },
   {
@@ -214,7 +214,7 @@ export async function seedContenido(payload: Payload) {
         titulo: 'Ayuda en las obras',
         icono: 'pala',
         descripcion:
-          'Cuando estamos de obras o de mantenimiento, cualquier mano viene bien. Pásate y te decimos en qué puedes ayudar.',
+          'Cuando hay obras o toca mantenimiento, toda ayuda es poca. Ven y ya te diremos qué hay que hacer.',
       },
       {
         titulo: 'Dona herramienta',
